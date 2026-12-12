@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Particle Christmas tree</title>
+<meta name="claude:search" content="An animated Christmas tree made of thousands of glowing green and gold particles that slowly rotate in 3D, topped with a shining star, with a sparkling spiral ribbon and falling snow on a deep night-blue background. Faint scrolling code sits on the left like a coding video. Tap to toggle the lights. Also known as a code Christmas tree or 圣诞树 animation.">
+<style>
+:root{color-scheme:dark}
+html,body{margin:0;height:100%;background:#050a1f;overflow:hidden}
+canvas{display:block;width:100vw;height:100vh;touch-action:manipulation}
+#code{position:fixed;left:12px;top:12px;bottom:12px;width:min(42vw,420px);margin:0;font:11px/1.45 ui-monospace,Menlo,Consolas,monospace;color:#9fb4ff;opacity:.22;white-space:pre;overflow:hidden;pointer-events:none;mask-image:linear-gradient(#000 70%,transparent)}
+@media(max-width:600px){#code{opacity:.12;font-size:9px}}
+#hint{position:fixed;bottom:14px;left:0;right:0;text-align:center;font:13px system-ui,sans-serif;color:#c9d6ff99;pointer-events:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<canvas id="c"></canvas><pre id="code"></pre><div id="hint">Tap to switch the lights</div>
+<script>
+{
+const cv=document.getElementById('c'),x=cv.getContext('2d');
+let W,H,D;
+function size(){D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*D;cv.height=H*D;x.setTransform(D,0,0,D,0,0)}
+size();addEventListener('resize',size);
+const R=Math.random,TAU=Math.PI*2;
+// tree particles: cone, denser at outside, with layered branches
+const N=Math.max(4200,Math.min(6000,Math.round(W*H/70)));
+const pts=[];
+for(let i=0;i<N;i++){
+ const h=R()**0.85;              // 0 top .. 1 bottom
+ const layer=(h*9)%1;            // branch tiers
+ const rmax=(0.06+h*0.94)*(0.75+0.25*layer);
+ const r=rmax*Math.sqrt(R())*(R()<.7?1:.6);
+ const a=R()*TAU;
+ const g=R();
+ pts.push({y:h,r,a,s:R()*1.8+.8,c:g<.78?[60+R()*60|0,170+R()*70|0,90+R()*60|0]:g<.9?[255,225,140]:g<.96?[255,120,120]:[180,210,255],tw:R()*TAU,l:g>=.78});
+}
+// spiral ribbon
+const sp=[];for(let i=0;i<420;i++){const t=i/420;sp.push({t,o:R()*.02})}
+// snow
+const snow=[];for(let i=0;i<220;i++)snow.push({x:R(),y:R(),v:.02+R()*.05,s:R()*1.8+.3,d:R()*TAU});
+// ground sparkles
+const gr=[];for(let i=0;i<500;i++){const a=R()*TAU,r=Math.sqrt(R());gr.push({a,r,s:R()*1.3+.2,tw:R()*TAU})}
+let on=true;cv.addEventListener('click',()=>on=!on);
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function star(cx,cy,R1,R2,rot){x.beginPath();for(let i=0;i<10;i++){const rr=i%2?R2:R1,a=rot+i*Math.PI/5-Math.PI/2;x.lineTo(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr)}x.closePath()}
+function frame(ms){
+ const t=still?0:ms/1000;
+ const bg=x.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#03061a');bg.addColorStop(.6,'#0c1748');bg.addColorStop(1,'#1a2a6a');
+ x.fillStyle=bg;x.fillRect(0,0,W,H);
+ const S=Math.min(W*1.0,H*.66), cx=W/2, top=H*.5-S*.52, bot=top+S, rw=S*.42;
+ // horizon glow
+ const hg=x.createRadialGradient(cx,bot,0,cx,bot,W*.7);hg.addColorStop(0,'rgba(120,150,255,.28)');hg.addColorStop(1,'rgba(120,150,255,0)');x.fillStyle=hg;x.fillRect(0,0,W,H);
+ x.globalCompositeOperation='lighter';
+ // ground
+ for(const p of gr){const px=cx+Math.cos(p.a)*p.r*W*.5,py=bot+8+Math.sin(p.a)*p.r*S*.12;const b=.3+.7*Math.abs(Math.sin(t*1.5+p.tw));x.fillStyle=`rgba(190,210,255,${b*.5})`;x.fillRect(px,py,p.s,p.s)}
+ const rot=t*.35;
+ // tree
+ for(const p of pts){
+  const a=p.a+rot,z=Math.sin(a),px=cx+Math.cos(a)*p.r*rw,py=top+p.y*S+z*p.r*rw*.12;
+  const depth=.45+.55*(z+1)/2;
+  let al=depth*(p.l?(on?.55+.45*Math.sin(t*3+p.tw):.15):.75);
+  const [r,g,b]=p.c;x.fillStyle=`rgba(${r},${g},${b},${al})`;
+  const s=p.s*(p.l&&on?1.5:1)*depth;x.fillRect(px-s/2,py-s/2,s,s);
+ }
+ // spiral ribbon
+ for(const q of sp){
+  const h=(q.t+t*.05)%1,a=h*TAU*5-rot*1.4,r=(0.08+h*0.95)*rw*1.0,z=Math.sin(a);
+  if(z<-.2&&R()<.5)continue;
+  const px=cx+Math.cos(a)*r,py=top+h*S+z*r*.12;const b=(.4+.6*(z+1)/2)*(.5+.5*Math.sin(t*6+q.t*80));
+  x.fillStyle=`rgba(255,245,210,${b})`;x.fillRect(px-1,py-1,2,2);
+ }
+ // star
+ const sy=top-S*.02,pulse=1+.08*Math.sin(t*3);
+ const sg=x.createRadialGradient(cx,sy,0,cx,sy,S*.12*pulse);sg.addColorStop(0,'rgba(255,230,140,.9)');sg.addColorStop(1,'rgba(255,200,80,0)');x.fillStyle=sg;x.fillRect(cx-S*.15,sy-S*.15,S*.3,S*.3);
+ x.globalCompositeOperation='source-over';
+ star(cx,sy,S*.04*pulse,S*.017*pulse,0);x.fillStyle='#fff1b0';x.shadowColor='#ffd860';x.shadowBlur=18;x.fill();x.shadowBlur=0;
+ // snow
+ for(const f of snow){if(!still){f.y+=f.v/60;f.x+=Math.sin(t+f.d)*.0004;if(f.y>1){f.y=0;f.x=R()}}x.fillStyle=`rgba(230,240,255,${.35+f.s*.25})`;x.beginPath();x.arc(f.x*W,f.y*H,f.s,0,TAU);x.fill()}
+ if(!still)requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+// scrolling code panel
+const src=`import math, random, time
+from tkinter import Tk, Canvas
+
+W, H = 900, 640
+N = 5200
+
+def tree_point():
+    h = random.random() ** 0.85
+    tier = (h * 9) % 1
+    rmax = (0.06 + h * 0.94) * (0.75 + 0.25 * tier)
+    r = rmax * math.sqrt(random.random())
+    a = random.random() * math.tau
+    return h, r, a
+
+points = [tree_point() for _ in range(N)]
+
+def project(h, r, a, rot):
+    ang = a + rot
+    x = W/2 + math.cos(ang) * r * 260
+    y = 80 + h * 460 + math.sin(ang) * r * 30
+    return x, y
+
+def draw_star(c, x, y, r1, r2):
+    pts = []
+    for i in range(10):
+        rr = r2 if i % 2 else r1
+        t = i * math.pi / 5 - math.pi / 2
+        pts += [x + math.cos(t) * rr, y + math.sin(t) * rr]
+    c.create_polygon(pts, fill="#fff1b0")
+
+def spiral(c, t, rot):
+    for i in range(420):
+        h = (i / 420 + t * 0.05) % 1
+        a = h * math.tau * 5 - rot * 1.4
+        ...
+
+def loop():
+    rot = time.time() * 0.35
+    canvas.delete("all")
+    for h, r, a in points:
+        x, y = project(h, r, a, rot)
+        canvas.create_rectangle(x, y, x+1, y+1,
+            outline="", fill="#3cbf6a")
+    draw_star(canvas, W/2, 70, 22, 9)
+    root.after(16, loop)
+
+root = Tk()
+canvas = Canvas(root, width=W, height=H, bg="#050a1f")
+canvas.pack()
+loop()
+root.mainloop()
+`;
+const pre=document.getElementById('code');pre.textContent=src+'\n'+src;
+let off=0;if(!still)setInterval(()=>{off=(off+1)%(src.split('\n').length*16);pre.scrollTop=off},60);
+}
+</script>
+</body></html>
