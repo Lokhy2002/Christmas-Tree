@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Particle Christmas tree</title>
-<meta name="claude:search" content="An animated Christmas tree made of thousands of glowing particles that rotate in 3D under a shining star, with a sparkling spiral ribbon, falling snow, shooting stars and faint scrolling code on a night-blue background. Drag to spin it, tap to burst sparkles, switch light colours, play four Christmas carols, add a name to the Merry Christmas greeting and see a countdown to Christmas. Also known as a code Christmas tree or 圣诞树 animation.">
+<meta name="claude:search" content="An animated Christmas tree made of thousands of glowing particles that rotate in 3D under a shining star, with a sparkling spiral ribbon, falling snow, shooting stars and the page's own code scrolling faintly in the background. Drag to spin it, tap to burst sparkles, switch light colours, play four Christmas carols, add a name to the Merry Christmas greeting and see a countdown to Christmas. Also known as a code Christmas tree or 圣诞树 animation.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Outfit:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -209,53 +209,8 @@ function frame(ms){
 }
 requestAnimationFrame(frame);
 
-const src=`import math, random, time
-from tkinter import Tk, Canvas
-
-W, H = 900, 640
-N = 5200
-
-def tree_point():
-    h = random.random() ** 0.85
-    tier = (h * 9) % 1
-    rmax = (0.06 + h * 0.94) * (0.75 + 0.25 * tier)
-    r = rmax * math.sqrt(random.random())
-    a = random.random() * math.tau
-    return h, r, a
-
-points = [tree_point() for _ in range(N)]
-
-def project(h, r, a, rot):
-    ang = a + rot
-    x = W/2 + math.cos(ang) * r * 260
-    y = 80 + h * 460 + math.sin(ang) * r * 30
-    return x, y
-
-def draw_star(c, x, y, r1, r2):
-    pts = []
-    for i in range(10):
-        rr = r2 if i % 2 else r1
-        t = i * math.pi / 5 - math.pi / 2
-        pts += [x + math.cos(t) * rr, y + math.sin(t) * rr]
-    c.create_polygon(pts, fill="#fff1b0")
-
-def loop():
-    rot = time.time() * 0.35
-    canvas.delete("all")
-    for h, r, a in points:
-        x, y = project(h, r, a, rot)
-        canvas.create_rectangle(x, y, x+1, y+1,
-            outline="", fill="#3cbf6a")
-    draw_star(canvas, W/2, 70, 22, 9)
-    root.after(16, loop)
-
-root = Tk()
-canvas = Canvas(root, width=W, height=H, bg="#050a1f")
-canvas.pack()
-loop()
-root.mainloop()
-`;
-const pre=$('code');pre.textContent=src+'\n'+src;
+const src=(document.currentScript&&document.currentScript.textContent||'').trim();
+const pre=$('code');pre.textContent=src+'\n\n'+src;
 let off=0;setInterval(()=>{off=(off+1)%(src.split('\n').length*16);pre.scrollTop=off},60);
 }
 </script>
