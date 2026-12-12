@@ -9,7 +9,6 @@ canvas{display:block;width:100vw;height:100vh;touch-action:manipulation}
 #code{position:fixed;left:12px;top:12px;bottom:12px;width:min(42vw,420px);margin:0;font:11px/1.45 ui-monospace,Menlo,Consolas,monospace;color:#9fb4ff;opacity:.22;white-space:pre;overflow:hidden;pointer-events:none;mask-image:linear-gradient(#000 70%,transparent)}
 @media(max-width:600px){#code{opacity:.12;font-size:9px}}
 #hint{position:fixed;bottom:14px;left:0;right:0;text-align:center;font:13px system-ui,sans-serif;color:#c9d6ff99;pointer-events:none}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <canvas id="c"></canvas><pre id="code"></pre><div id="hint">Tap to switch the lights</div>
 <script>
@@ -38,10 +37,10 @@ const snow=[];for(let i=0;i<220;i++)snow.push({x:R(),y:R(),v:.02+R()*.05,s:R()*1
 // ground sparkles
 const gr=[];for(let i=0;i<500;i++){const a=R()*TAU,r=Math.sqrt(R());gr.push({a,r,s:R()*1.3+.2,tw:R()*TAU})}
 let on=true;cv.addEventListener('click',()=>on=!on);
-const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const still=false,sp0=matchMedia('(prefers-reduced-motion:reduce)').matches?.4:1;
 function star(cx,cy,R1,R2,rot){x.beginPath();for(let i=0;i<10;i++){const rr=i%2?R2:R1,a=rot+i*Math.PI/5-Math.PI/2;x.lineTo(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr)}x.closePath()}
 function frame(ms){
- const t=still?0:ms/1000;
+ const t=ms/1000*sp0;
  const bg=x.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#03061a');bg.addColorStop(.6,'#0c1748');bg.addColorStop(1,'#1a2a6a');
  x.fillStyle=bg;x.fillRect(0,0,W,H);
  const S=Math.min(W*1.0,H*.66), cx=W/2, top=H*.5-S*.52, bot=top+S, rw=S*.42;
@@ -72,7 +71,7 @@ function frame(ms){
  x.globalCompositeOperation='source-over';
  star(cx,sy,S*.04*pulse,S*.017*pulse,0);x.fillStyle='#fff1b0';x.shadowColor='#ffd860';x.shadowBlur=18;x.fill();x.shadowBlur=0;
  // snow
- for(const f of snow){if(!still){f.y+=f.v/60;f.x+=Math.sin(t+f.d)*.0004;if(f.y>1){f.y=0;f.x=R()}}x.fillStyle=`rgba(230,240,255,${.35+f.s*.25})`;x.beginPath();x.arc(f.x*W,f.y*H,f.s,0,TAU);x.fill()}
+ for(const f of snow){if(!still){f.y+=f.v/60*sp0;f.x+=Math.sin(t+f.d)*.0004;if(f.y>1){f.y=0;f.x=R()}}x.fillStyle=`rgba(230,240,255,${.35+f.s*.25})`;x.beginPath();x.arc(f.x*W,f.y*H,f.s,0,TAU);x.fill()}
  if(!still)requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
