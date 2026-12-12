@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Particle Christmas tree</title>
-<meta name="claude:search" content="An animated Christmas tree made of thousands of glowing particles that rotate in 3D under a shining star, with a sparkling spiral ribbon, falling snow, shooting stars and faint scrolling code on a night-blue background. Drag to spin it, tap to burst sparkles, switch light colours, play Jingle Bells, add a name to the Merry Christmas greeting and see a countdown to Christmas. Also known as a code Christmas tree or 圣诞树 animation.">
+<meta name="claude:search" content="An animated Christmas tree made of thousands of glowing particles that rotate in 3D under a shining star, with a sparkling spiral ribbon, falling snow, shooting stars and faint scrolling code on a night-blue background. Drag to spin it, tap to burst sparkles, switch light colours, play four Christmas carols, add a name to the Merry Christmas greeting and see a countdown to Christmas. Also known as a code Christmas tree or 圣诞树 animation.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Outfit:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -123,26 +123,42 @@ function countdown(){
 }
 countdown();setInterval(countdown,60000);
 
-let ac=null,music=false,timer=null;
-const F={C:523.25,D:587.33,E:659.25,F:698.46,G:783.99};
-const song='E1 E1 E2 E1 E1 E2 E1 G1 C1.5 D.5 E4 F1 F1 F1.5 F.5 F1 E1 E1 E.5 E.5 E1 D1 D1 E1 D2 G2 E1 E1 E2 E1 E1 E2 E1 G1 C1.5 D.5 E4 F1 F1 F1.5 F.5 F1 E1 E1 E.5 E.5 G1 G1 F1 D1 C4'.split(' ').map(s=>[F[s[0]],+s.slice(1)]);
-function chime(f,when,len){
+let ac=null,music=false,timer=null,master=null,si=-1,toastT=null;
+// traditional public-domain carols; token = note+octave-beats
+const songs=[
+ {n:'Jingle Bells',beat:.32,s:'E5-1 E5-1 E5-2 E5-1 E5-1 E5-2 E5-1 G5-1 C5-1.5 D5-.5 E5-4 F5-1 F5-1 F5-1.5 F5-.5 F5-1 E5-1 E5-1 E5-.5 E5-.5 E5-1 D5-1 D5-1 E5-1 D5-2 G5-2 E5-1 E5-1 E5-2 E5-1 E5-1 E5-2 E5-1 G5-1 C5-1.5 D5-.5 E5-4 F5-1 F5-1 F5-1.5 F5-.5 F5-1 E5-1 E5-1 E5-.5 E5-.5 G5-1 G5-1 F5-1 D5-1 C5-4'},
+ {n:'We Wish You a Merry Christmas',beat:.36,s:'G4-1 C5-1 C5-.5 D5-.5 C5-.5 B4-.5 A4-1 A4-1 A4-1 D5-1 D5-.5 E5-.5 D5-.5 C5-.5 B4-1 G4-1 G4-1 E5-1 E5-.5 F5-.5 E5-.5 D5-.5 C5-1 A4-1 G4-.5 G4-.5 A4-1 D5-1 B4-1 C5-3'},
+ {n:'Deck the Halls',beat:.3,s:'G5-1.5 F5-.5 E5-1 D5-1 C5-1 D5-1 E5-1 C5-1 D5-.5 E5-.5 F5-.5 D5-.5 E5-1.5 D5-.5 C5-1 B4-1 C5-2 G5-1.5 F5-.5 E5-1 D5-1 C5-1 D5-1 E5-1 C5-1 D5-.5 E5-.5 F5-.5 D5-.5 E5-1.5 D5-.5 C5-1 B4-1 C5-2'},
+ {n:'Silent Night',beat:.34,s:'G4-1.5 A4-.5 G4-1 E4-3 G4-1.5 A4-.5 G4-1 E4-3 D5-2 D5-1 B4-3 C5-2 C5-1 G4-3 A4-2 A4-1 C5-1.5 B4-.5 A4-1 G4-1.5 A4-.5 G4-1 E4-3 A4-2 A4-1 C5-1.5 B4-.5 A4-1 G4-1.5 A4-.5 G4-1 E4-3 D5-2 D5-1 F5-1.5 D5-.5 B4-1 C5-3 E5-3 C5-1.5 G4-.5 E4-1 G4-1.5 F4-.5 D4-1 C4-6'}
+].map(o=>({n:o.n,beat:o.beat,notes:o.s.split(' ').map(t=>{const[n,b]=t.split('-');const st={C:0,D:2,E:4,F:5,G:7,A:9,B:11}[n[0]],oc=+n[1];return[440*2**((12*(oc+1)+st-69)/12),+b]})}));
+function chime(f,when,len,dest){
  if(!ac)return;const t=when||ac.currentTime,L=len||.8;
  [[1,.22],[2.01,.07],[3,.035]].forEach(([m,g])=>{
   const o=ac.createOscillator(),v=ac.createGain();o.type='sine';o.frequency.value=f*m;
   v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g,t+.01);v.gain.exponentialRampToValueAtTime(.0001,t+L);
-  o.connect(v).connect(ac.destination);o.start(t);o.stop(t+L+.05)});
+  o.connect(v).connect(dest||ac.destination);o.start(t);o.stop(t+L+.05)});
+}
+function stopSong(){
+ clearTimeout(timer);
+ if(master){const m=master;m.gain.setTargetAtTime(0,ac.currentTime,.04);setTimeout(()=>m.disconnect(),300);master=null}
 }
 function playSong(){
- const beat=.32;let t=ac.currentTime+.1;
- for(const[f,b]of song){chime(f,t,Math.max(.5,b*beat*1.6));t+=b*beat}
- timer=setTimeout(()=>{if(music)playSong()},(t-ac.currentTime+.6)*1000);
+ const S=songs[si];let t=ac.currentTime+.1;
+ for(const[f,b]of S.notes){chime(f,t,Math.max(.5,b*S.beat*1.6),master);t+=b*S.beat}
+ timer=setTimeout(()=>{if(music)playSong()},(t-ac.currentTime+.8)*1000);
 }
+function toast(msg){const h=$('hint');hinted=true;h.textContent=msg;h.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>h.style.opacity=0,3500)}
 bM.onclick=async()=>{
  try{
   if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();
-  music=!music;bM.setAttribute('aria-pressed',music);
-  if(music){await ac.resume();playSong()}else{clearTimeout(timer);await ac.suspend()}
+  await ac.resume();
+  stopSong();
+  si++;
+  if(si>=songs.length){si=-1;music=false;bM.setAttribute('aria-pressed',false);bM.textContent='Music';toast('Music off');return}
+  music=true;bM.setAttribute('aria-pressed',true);bM.textContent='Song '+(si+1)+'/'+songs.length;
+  master=ac.createGain();master.connect(ac.destination);
+  playSong();
+  toast('Now playing: '+songs[si].n+(si<songs.length-1?' · tap again for next song':' · tap again to stop'));
  }catch(e){bM.textContent='No sound';bM.disabled=true}
 };
 function burst(px,py){
