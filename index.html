@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Particle Christmas tree</title>
-<meta name="claude:search" content="An animated Christmas tree made of thousands of glowing particles that rotate in 3D under a shining star, with a sparkling spiral ribbon, falling snow, shooting stars and the page's own code scrolling faintly in the background. Drag to spin it, tap to burst sparkles, switch light colours, play four Christmas carols, add a name to the Merry Christmas greeting and see a countdown to Christmas. Also known as a code Christmas tree or 圣诞树 animation.">
+<meta name="claude:search" content="An animated Christmas tree made of thousands of glowing particles that rotate in 3D under a shining star, with a sparkling spiral ribbon, falling snow, shooting stars and the page's own code scrolling faintly in the background. Drag to spin it, tap to burst sparkles, switch light colours, play six Christmas songs, add a name to the Merry Christmas greeting and see a countdown to Christmas. Also known as a code Christmas tree or 圣诞树 animation.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Outfit:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -129,7 +129,9 @@ const songs=[
  {n:'Jingle Bells',beat:.32,s:'E5-1 E5-1 E5-2 E5-1 E5-1 E5-2 E5-1 G5-1 C5-1.5 D5-.5 E5-4 F5-1 F5-1 F5-1.5 F5-.5 F5-1 E5-1 E5-1 E5-.5 E5-.5 E5-1 D5-1 D5-1 E5-1 D5-2 G5-2 E5-1 E5-1 E5-2 E5-1 E5-1 E5-2 E5-1 G5-1 C5-1.5 D5-.5 E5-4 F5-1 F5-1 F5-1.5 F5-.5 F5-1 E5-1 E5-1 E5-.5 E5-.5 G5-1 G5-1 F5-1 D5-1 C5-4'},
  {n:'We Wish You a Merry Christmas',beat:.36,s:'G4-1 C5-1 C5-.5 D5-.5 C5-.5 B4-.5 A4-1 A4-1 A4-1 D5-1 D5-.5 E5-.5 D5-.5 C5-.5 B4-1 G4-1 G4-1 E5-1 E5-.5 F5-.5 E5-.5 D5-.5 C5-1 A4-1 G4-.5 G4-.5 A4-1 D5-1 B4-1 C5-3'},
  {n:'Deck the Halls',beat:.3,s:'G5-1.5 F5-.5 E5-1 D5-1 C5-1 D5-1 E5-1 C5-1 D5-.5 E5-.5 F5-.5 D5-.5 E5-1.5 D5-.5 C5-1 B4-1 C5-2 G5-1.5 F5-.5 E5-1 D5-1 C5-1 D5-1 E5-1 C5-1 D5-.5 E5-.5 F5-.5 D5-.5 E5-1.5 D5-.5 C5-1 B4-1 C5-2'},
- {n:'Silent Night',beat:.34,s:'G4-1.5 A4-.5 G4-1 E4-3 G4-1.5 A4-.5 G4-1 E4-3 D5-2 D5-1 B4-3 C5-2 C5-1 G4-3 A4-2 A4-1 C5-1.5 B4-.5 A4-1 G4-1.5 A4-.5 G4-1 E4-3 A4-2 A4-1 C5-1.5 B4-.5 A4-1 G4-1.5 A4-.5 G4-1 E4-3 D5-2 D5-1 F5-1.5 D5-.5 B4-1 C5-3 E5-3 C5-1.5 G4-.5 E4-1 G4-1.5 F4-.5 D4-1 C4-6'}
+ {n:'Silent Night',beat:.34,s:'G4-1.5 A4-.5 G4-1 E4-3 G4-1.5 A4-.5 G4-1 E4-3 D5-2 D5-1 B4-3 C5-2 C5-1 G4-3 A4-2 A4-1 C5-1.5 B4-.5 A4-1 G4-1.5 A4-.5 G4-1 E4-3 A4-2 A4-1 C5-1.5 B4-.5 A4-1 G4-1.5 A4-.5 G4-1 E4-3 D5-2 D5-1 F5-1.5 D5-.5 B4-1 C5-3 E5-3 C5-1.5 G4-.5 E4-1 G4-1.5 F4-.5 D4-1 C4-6'},
+ {n:'Up on the Housetop',beat:.3,s:'G4-1 G4-1 A4-1 G4-1 E4-1 C4-1 E4-1 G4-1 A4-1 A4-1 G4-1 E4-1 D4-2 G4-2 G4-1 G4-1 A4-1 G4-1 E4-1 C4-1 E4-1 G4-1 A4-1 A4-1 G4-1 E4-1 D4-1 E4-1 C4-2 F4-1 F4-1 A4-2 E4-1 E4-1 G4-2 D4-1 D4-1 E4-1 F4-1 G4-2 G4-2 G4-1 G4-1 A4-1 G4-1 E4-1 C4-1 E4-1 G4-1 A4-1 A4-1 G4-1 E4-1 D4-1 E4-1 C4-2'},
+ {n:'Jolly Old Saint Nicholas',beat:.32,s:'E5-1 E5-1 E5-1 E5-1 D5-1 D5-1 D5-2 C5-1 C5-1 C5-1 C5-1 E5-4 A4-1 A4-1 A4-1 A4-1 G4-1 G4-1 G4-2 D5-1 D5-1 E5-1 D5-1 G4-4 E5-1 E5-1 E5-1 E5-1 D5-1 D5-1 D5-2 C5-1 C5-1 C5-1 C5-1 E5-4 A4-1 A4-1 A4-1 A4-1 G4-1 G4-1 G4-2 D5-1 E5-1 D5-1 B4-1 C5-4'}
 ].map(o=>({n:o.n,beat:o.beat,notes:o.s.split(' ').map(t=>{const[n,b]=t.split('-');const st={C:0,D:2,E:4,F:5,G:7,A:9,B:11}[n[0]],oc=+n[1];return[440*2**((12*(oc+1)+st-69)/12),+b]})}));
 function chime(f,when,len,dest){
  if(!ac)return;const t=when||ac.currentTime,L=len||.8;
